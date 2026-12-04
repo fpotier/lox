@@ -20,7 +20,7 @@ func NewToken(kind TokenType, lexeme string, literal Literal, line int) *Token {
 	}
 }
 
-func (t *Token) String() string {
+func (t Token) String() string {
 	if t.Literal != nil {
 		return fmt.Sprintf("%v (value:%v)", tokenRepresentation[t.Type], t.Literal.String())
 	}
