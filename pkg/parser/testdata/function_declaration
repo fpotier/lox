@@ -1,0 +1,7 @@
+FunctionStatement
+  name: a
+  body: 
+FunctionStatement
+  name: b
+    0: c
+  body: 

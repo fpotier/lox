@@ -1,0 +1,9 @@
+IfStatement
+  condition:
+    LiteralExpression
+      value: true
+  then:
+    PrintStatement
+      value:
+        LiteralExpression
+          value: true

@@ -1,0 +1,7 @@
+BlockStatement
+  statements: 
+BlockStatement
+  statements: 
+    0: 
+      VariableStatement
+        name: a

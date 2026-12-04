@@ -520,7 +520,8 @@ func (p *Parser) advance() lexer.Token {
 }
 
 func (p *Parser) isAtEnd() bool {
-	return p.peek().Type == lexer.EOF
+	return p.current >= len(p.tokens) ||
+		p.peek().Type == lexer.EOF
 }
 
 func (p *Parser) peek() lexer.Token {

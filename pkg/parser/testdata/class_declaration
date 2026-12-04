@@ -1,0 +1,14 @@
+ClassStatement
+  name: ParentClass
+ClassStatement
+  name: ChildClass
+  superclass:
+    VariableExpression
+      name: ParentClass
+ClassStatement
+  name: ClassWithMethod
+  methods:
+      0: 
+        FunctionStatement
+          name: a
+          body: 

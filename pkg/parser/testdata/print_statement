@@ -1,0 +1,4 @@
+PrintStatement
+  value:
+    LiteralExpression
+      value: 5

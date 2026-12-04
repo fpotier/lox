@@ -1,0 +1,7 @@
+VariableStatement
+  name: a
+VariableStatement
+  name: b
+  initializer: 
+    LiteralExpression
+      value: false
