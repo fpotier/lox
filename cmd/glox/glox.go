@@ -66,7 +66,8 @@ func (l *Lox) RunPrompt() {
 }
 
 func (l *Lox) RunFile(filepath string) int {
-	sourceCode, err := os.ReadFile(filepath) //nolint:gosec // reading the user-supplied script is the point
+	//nolint:gosec // reading the user-supplied script is the point
+	sourceCode, err := os.ReadFile(filepath)
 	if err != nil {
 		log.Fatal(err)
 	}

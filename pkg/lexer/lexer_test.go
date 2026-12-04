@@ -96,8 +96,18 @@ func TestTokens(t *testing.T) {
 			name:  "Literal numbers",
 			input: "1 3.14",
 			expectedTokens: []lexer.Token{
-				{Type: lexer.Number, Lexeme: "1", Literal: &lexer.NumberLiteral{float64(1)}, Line: 1},
-				{Type: lexer.Number, Lexeme: "3.14", Literal: &lexer.NumberLiteral{float64(3.14)}, Line: 1},
+				{
+					Type:    lexer.Number,
+					Lexeme:  "1",
+					Literal: &lexer.NumberLiteral{float64(1)},
+					Line:    1,
+				},
+				{
+					Type:    lexer.Number,
+					Lexeme:  "3.14",
+					Literal: &lexer.NumberLiteral{float64(3.14)},
+					Line:    1,
+				},
 				{Type: lexer.EOF, Lexeme: "", Literal: nil, Line: 1},
 			},
 			expectedErrors: []loxerror.LoxError{},
@@ -106,8 +116,18 @@ func TestTokens(t *testing.T) {
 			name:  "Literal strings",
 			input: "\"string\"\n\"multi\nline\"",
 			expectedTokens: []lexer.Token{
-				{Type: lexer.String, Lexeme: `"string"`, Literal: &lexer.StringLiteral{"string"}, Line: 1},
-				{Type: lexer.String, Lexeme: "\"multi\nline\"", Literal: &lexer.StringLiteral{"multi\nline"}, Line: 3},
+				{
+					Type:    lexer.String,
+					Lexeme:  `"string"`,
+					Literal: &lexer.StringLiteral{"string"},
+					Line:    1,
+				},
+				{
+					Type:    lexer.String,
+					Lexeme:  "\"multi\nline\"",
+					Literal: &lexer.StringLiteral{"multi\nline"},
+					Line:    3,
+				},
 				{Type: lexer.EOF, Lexeme: "", Literal: nil, Line: 3},
 			},
 			expectedErrors: []loxerror.LoxError{},

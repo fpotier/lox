@@ -150,7 +150,9 @@ func (p *Parser) function(kind string) ast.Statement {
 	if !p.check(lexer.RightParenthesis) {
 		for next := true; next; next = p.match(lexer.Comma) {
 			if len(parameters) >= ast.Limits.MaxArgs {
-				p.errorFormatter.PushError(NewParseError(p.peek().Line, "Can't have more than 255 parameters"))
+				p.errorFormatter.PushError(
+					NewParseError(p.peek().Line, "Can't have more than 255 parameters"),
+				)
 			}
 
 			parameters = append(parameters, p.consume(lexer.Identifier, "Expect parameter name"))
@@ -444,7 +446,9 @@ func (p *Parser) finishCall(callee ast.Expression) ast.Expression {
 	if !p.check(lexer.RightParenthesis) {
 		for next := true; next; next = p.match(lexer.Comma) {
 			if len(args) >= ast.Limits.MaxArgs {
-				p.errorFormatter.PushError(NewParseError(p.peek().Line, "Can't have more than 255 arguments"))
+				p.errorFormatter.PushError(
+					NewParseError(p.peek().Line, "Can't have more than 255 arguments"),
+				)
 			}
 			args = append(args, p.expression())
 		}
@@ -471,9 +475,13 @@ func (p *Parser) primary() ast.Expression {
 		method := p.consume(lexer.Identifier, "Expect superclass method name")
 		return ast.NewSuperExpression(keyword, method)
 	case p.match(lexer.Number):
-		return ast.NewLiteralExpression(ast.NewNumberValue(p.previous().Literal.(*lexer.NumberLiteral).Value))
+		return ast.NewLiteralExpression(
+			ast.NewNumberValue(p.previous().Literal.(*lexer.NumberLiteral).Value),
+		)
 	case p.match(lexer.String):
-		return ast.NewLiteralExpression(ast.NewStringValue(p.previous().Literal.(*lexer.StringLiteral).Value))
+		return ast.NewLiteralExpression(
+			ast.NewStringValue(p.previous().Literal.(*lexer.StringLiteral).Value),
+		)
 	case p.match(lexer.Identifier):
 		return ast.NewVariableExpression(p.previous())
 	case p.match(lexer.LeftParenthesis):

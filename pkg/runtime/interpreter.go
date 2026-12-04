@@ -83,9 +83,13 @@ func (i *Interpreter) VisitBinaryExpression(binaryExpression *ast.BinaryExpressi
 	case lexer.Plus:
 		switch {
 		case lhs.Kind() == ast.Number && rhs.Kind() == ast.Number:
-			i.Value = ast.NewNumberValue(lhs.(*ast.NumberValue).Value + rhs.(*ast.NumberValue).Value)
+			i.Value = ast.NewNumberValue(
+				lhs.(*ast.NumberValue).Value + rhs.(*ast.NumberValue).Value,
+			)
 		case lhs.Kind() == ast.String && rhs.Kind() == ast.String:
-			i.Value = ast.NewStringValue(lhs.(*ast.StringValue).Value + rhs.(*ast.StringValue).Value)
+			i.Value = ast.NewStringValue(
+				lhs.(*ast.StringValue).Value + rhs.(*ast.StringValue).Value,
+			)
 		default:
 			panic(NewUnsupportedBinaryOperation(binaryExpression.Operator.Line,
 				binaryExpression.Operator.Lexeme,
@@ -130,7 +134,14 @@ func (i *Interpreter) VisitCallExpression(callExpression *ast.CallExpression) {
 
 	if function, ok := callee.(LoxCallable); ok {
 		if function.Arity() != len(arguments) {
-			panic(NewBadArity(callExpression.Position.Line, function.Name(), function.Arity(), len(arguments)))
+			panic(
+				NewBadArity(
+					callExpression.Position.Line,
+					function.Name(),
+					function.Arity(),
+					len(arguments),
+				),
+			)
 		}
 		i.frameNumber++
 		i.Value = function.Call(i, arguments)
@@ -190,7 +201,13 @@ func (i *Interpreter) VisitSuperExpression(superExpression *ast.SuperExpression)
 	this := i.environment.GetAt(distance-1, "this").(*LoxInstance)
 	method, ok := superclass.findMethod(superExpression.Method.Lexeme)
 	if !ok {
-		panic(NewUndefinedProperty(superExpression.Method.Line, superExpression.Keyword.Lexeme, superclass.String()))
+		panic(
+			NewUndefinedProperty(
+				superExpression.Method.Line,
+				superExpression.Keyword.Lexeme,
+				superclass.String(),
+			),
+		)
 	}
 
 	i.Value = method.Bind(this)
@@ -227,7 +244,12 @@ func (i *Interpreter) VisitClassStatement(classStatement *ast.ClassStatement) {
 		var ok bool
 		superclass, ok = result.(*LoxClass)
 		if !ok {
-			panic(NewInvalidInheritance(classStatement.Superclass.Name.Line, "Superclass must be a class"))
+			panic(
+				NewInvalidInheritance(
+					classStatement.Superclass.Name.Line,
+					"Superclass must be a class",
+				),
+			)
 		}
 	}
 
@@ -349,6 +371,12 @@ func assertNumberOperands(operator lexer.Token, lhs ast.LoxValue, rhs ast.LoxVal
 
 func assertNumberOperand(operator lexer.Token, rhs ast.LoxValue) {
 	if rhs.Kind() != ast.Number {
-		panic(NewUnsupportedUnaryOperation(operator.Line, operator.Lexeme, ast.KindString[rhs.Kind()]))
+		panic(
+			NewUnsupportedUnaryOperation(
+				operator.Line,
+				operator.Lexeme,
+				ast.KindString[rhs.Kind()],
+			),
+		)
 	}
 }

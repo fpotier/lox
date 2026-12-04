@@ -139,7 +139,9 @@ func (r *Resolver) VisitClassStatement(s *ast.ClassStatement) {
 	if s.Superclass != nil {
 		r.currentClassType = InSubClass
 		if s.Name.Lexeme == s.Superclass.Name.Lexeme {
-			r.errorFormatter.PushError(NewInvalidInheritance(s.Superclass.Name.Line, "A class can't inherit from itself"))
+			r.errorFormatter.PushError(
+				NewInvalidInheritance(s.Superclass.Name.Line, "A class can't inherit from itself"),
+			)
 		}
 		r.resolveExpression(s.Superclass)
 

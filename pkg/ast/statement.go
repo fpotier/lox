@@ -8,7 +8,11 @@ func NewBlockStatement(statements []Statement) *BlockStatement {
 	}
 }
 
-func NewClassStatement(name lexer.Token, superclass *VariableExpression, methods []*FunctionStatement) *ClassStatement {
+func NewClassStatement(
+	name lexer.Token,
+	superclass *VariableExpression,
+	methods []*FunctionStatement,
+) *ClassStatement {
 	return &ClassStatement{
 		Name:       name,
 		Superclass: superclass,
@@ -20,7 +24,11 @@ func NewExpressionStatement(expression Expression) *ExpressionStatement {
 	return &ExpressionStatement{Expression: expression}
 }
 
-func NewFunctionStatement(name lexer.Token, parameters []lexer.Token, body []Statement) *FunctionStatement {
+func NewFunctionStatement(
+	name lexer.Token,
+	parameters []lexer.Token,
+	body []Statement,
+) *FunctionStatement {
 	return &FunctionStatement{
 		Name:       name,
 		Parameters: parameters,
