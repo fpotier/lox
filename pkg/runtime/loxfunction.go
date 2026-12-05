@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/fpotier/lox/pkg/ast"
+	"github.com/fpotier/lox/pkg/loxerror"
 )
 
 type LoxFunction struct {
@@ -44,22 +45,27 @@ func (f *LoxFunction) Equals(v ast.LoxValue) bool {
 	return false
 }
 
-func (f *LoxFunction) Call(i *Interpreter, arguments []ast.LoxValue) (returnValue ast.LoxValue) {
+func (f *LoxFunction) Call(
+	i *Interpreter,
+	arguments []ast.LoxValue,
+) (ast.LoxValue, loxerror.LoxError) {
 	environment := NewSubEnvironment(f.Closure)
 	for i := range f.Declaration.Parameters {
 		environment.Define(f.Declaration.Parameters[i].Lexeme, arguments[i])
 	}
 
-	hasReturned := i.hasReturned
-	i.hasReturned = false
-	i.executeBlock(f.Declaration.Body, environment)
-	i.hasReturned = hasReturned
-
-	if f.isConstructor {
-		return f.Closure.GetAt(0, "this")
+	returned, err := i.executeBlock(f.Declaration.Body, environment)
+	if err != nil {
+		return nil, err
 	}
 
-	return i.Value
+	if f.isConstructor {
+		return f.Closure.GetAt(0, "this"), nil
+	} else if returned == nil {
+		// no explicitly return and no errors means the function should return nil
+		return ast.NilVal, nil
+	}
+	return returned, nil
 }
 func (f *LoxFunction) Arity() int { return len(f.Declaration.Parameters) }
 

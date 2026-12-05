@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/fpotier/lox/pkg/ast"
+	"github.com/fpotier/lox/pkg/loxerror"
 )
 
 type LoxClass struct {
@@ -26,13 +27,16 @@ func (c *LoxClass) String() string             { return c.name }
 func (c *LoxClass) Name() string               { return fmt.Sprintf("%s::%s", c.name, c.name) }
 func (c *LoxClass) Equals(v ast.LoxValue) bool { return c == v }
 
-func (c *LoxClass) Call(i *Interpreter, arguments []ast.LoxValue) ast.LoxValue {
+func (c *LoxClass) Call(
+	i *Interpreter,
+	arguments []ast.LoxValue,
+) (ast.LoxValue, loxerror.LoxError) {
 	instance := NewLoxInstance(*c)
 	if constructor, ok := c.findMethod("init"); ok {
 		constructor.Bind(instance).Call(i, arguments)
 	}
 
-	return instance
+	return instance, nil
 }
 
 func (c *LoxClass) Arity() int {

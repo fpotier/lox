@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/fpotier/lox/pkg/ast"
+	"github.com/fpotier/lox/pkg/loxerror"
 )
 
 type NativeFunction struct {
@@ -18,8 +19,13 @@ func (f NativeFunction) IsTruthy() bool             { return true }
 func (f NativeFunction) String() string             { return "<native fn>" }
 func (f NativeFunction) Name() string               { return f.name }
 func (f NativeFunction) Equals(_ ast.LoxValue) bool { return false }
-func (f NativeFunction) Call(i *Interpreter, arguments []ast.LoxValue) ast.LoxValue {
-	return f.code(i, arguments)
+
+func (f NativeFunction) Call(
+	i *Interpreter,
+	arguments []ast.LoxValue,
+) (ast.LoxValue, loxerror.LoxError) {
+	// FIXME: should return native function error
+	return f.code(i, arguments), nil
 }
 func (f NativeFunction) Arity() int { return f.arity }
 

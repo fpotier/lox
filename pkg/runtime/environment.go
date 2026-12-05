@@ -3,6 +3,7 @@ package runtime
 import (
 	"github.com/fpotier/lox/pkg/ast"
 	"github.com/fpotier/lox/pkg/lexer"
+	"github.com/fpotier/lox/pkg/loxerror"
 )
 
 type Environment struct {
@@ -13,50 +14,52 @@ type Environment struct {
 func NewEnvironment() *Environment {
 	return &Environment{
 		enclosing: nil,
-		symbols:   make(map[string]ast.LoxValue),
+		symbols:   nil,
 	}
 }
 
 func NewSubEnvironment(enclosing *Environment) *Environment {
 	return &Environment{
 		enclosing: enclosing,
-		symbols:   make(map[string]ast.LoxValue),
+		symbols:   nil,
 	}
 }
 
 func (e *Environment) Define(name string, value ast.LoxValue) {
 	// Note: redeclaring a top-level (global) variable is allowed
+	if e.symbols == nil {
+		e.symbols = make(map[string]ast.LoxValue)
+	}
 	e.symbols[name] = value
 }
 
-func (e *Environment) Get(name lexer.Token) ast.LoxValue {
+func (e *Environment) Get(name lexer.Token) (ast.LoxValue, loxerror.LoxError) {
 	if val, ok := e.symbols[name.Lexeme]; ok {
-		return val
+		return val, nil
 	}
 
 	if e.enclosing != nil {
 		return e.enclosing.Get(name)
 	}
 
-	panic(NewUndefinedVariable(name.Line, name.Lexeme))
+	return nil, NewUndefinedVariable(name.Line, name.Lexeme)
 }
 
 func (e *Environment) GetAt(distance int, name string) ast.LoxValue {
 	return e.ancestor(distance).symbols[name]
 }
 
-func (e *Environment) Assign(name lexer.Token, value ast.LoxValue) {
+func (e *Environment) Assign(name lexer.Token, value ast.LoxValue) loxerror.LoxError {
 	if _, ok := e.symbols[name.Lexeme]; ok {
 		e.symbols[name.Lexeme] = value
-		return
+		return nil
 	}
 
 	if e.enclosing != nil {
-		e.enclosing.Assign(name, value)
-		return
+		return e.enclosing.Assign(name, value)
 	}
 
-	panic(NewUndefinedVariable(name.Line, name.Lexeme))
+	return NewUndefinedVariable(name.Line, name.Lexeme)
 }
 
 func (e *Environment) AssignAt(distance int, name lexer.Token, value ast.LoxValue) {

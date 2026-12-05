@@ -77,7 +77,7 @@ func runFilesInDir(t *testing.T, dirPath string) {
 	}
 
 	for _, file := range loxFiles {
-		t.Run(file, func(t *testing.T) {
+		t.Run(filepath.Base(file), func(t *testing.T) {
 			diffReport := strings.Builder{}
 			err := checkRunOutput(file, &diffReport)
 			if diffReport.Len() > 0 {
@@ -99,7 +99,7 @@ func runFilesInDirBench(b *testing.B, dirPath string) {
 	}
 
 	for _, file := range loxFiles {
-		b.Run(file, func(b *testing.B) {
+		b.Run(filepath.Base(file), func(b *testing.B) {
 			for range b.N {
 				var (
 					stdoutBuilder = strings.Builder{}

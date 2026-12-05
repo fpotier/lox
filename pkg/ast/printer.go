@@ -24,11 +24,71 @@ func NewAstPrinter(outputStream io.Writer, tabSize uint) Printer {
 
 func (astPrinter *Printer) Dump(statements []Statement) {
 	for _, statement := range statements {
-		statement.Accept(astPrinter)
+		astPrinter.printStatement(statement)
 	}
 }
 
-func (astPrinter *Printer) VisitAssignmentExpression(assignementExpression *AssignmentExpression) {
+func (astPrinter *Printer) printStatement(statement Statement) {
+	switch v := statement.(type) {
+	case *BlockStatement:
+		astPrinter.printBlockStatement(v)
+	case *ClassStatement:
+		astPrinter.printClassStatement(v)
+	case *ExpressionStatement:
+		astPrinter.printExpressionStatement(v)
+	case *FunctionStatement:
+		astPrinter.printFunctionStatement(v)
+	case *IfStatement:
+		astPrinter.printIfStatement(v)
+	case *PrintStatement:
+		astPrinter.printPrintStatement(v)
+	case *ReturnStatement:
+		astPrinter.printReturnStatement(v)
+	case *VariableStatement:
+		astPrinter.printVariableStatement(v)
+	case *WhileStatement:
+		astPrinter.printWhileStatement(v)
+	case nil:
+		panic("unexpected nil")
+	default:
+		panic(fmt.Sprintf("unexpected ast.Statement: %#v", v))
+	}
+}
+
+func (astPrinter *Printer) printExpression(expression Expression) {
+	switch v := expression.(type) {
+	case *AssignmentExpression:
+		astPrinter.printAssignmentExpression(v)
+	case *BinaryExpression:
+		astPrinter.printBinaryExpression(v)
+	case *CallExpression:
+		astPrinter.printCallExpression(v)
+	case *GetExpression:
+		astPrinter.printGetExpression(v)
+	case *GroupingExpression:
+		astPrinter.printGroupingExpression(v)
+	case *LiteralExpression:
+		astPrinter.printLiteralExpression(v)
+	case *LogicalExpression:
+		astPrinter.printLogicalExpression(v)
+	case *SetExpression:
+		astPrinter.printSetExpression(v)
+	case *SuperExpression:
+		astPrinter.printSuperExpression(v)
+	case *ThisExpression:
+		astPrinter.printThisExpression(v)
+	case *UnaryExpression:
+		astPrinter.printUnaryExpression(v)
+	case *VariableExpression:
+		astPrinter.printVariableExpression(v)
+	case nil:
+		panic("unexpected nil")
+	default:
+		panic(fmt.Sprintf("unexpected ast.Expression: %#v", v))
+	}
+}
+
+func (astPrinter *Printer) printAssignmentExpression(assignementExpression *AssignmentExpression) {
 	astPrinter.write("AssignmentExpression")
 	astPrinter.identationLevel++
 
@@ -37,14 +97,14 @@ func (astPrinter *Printer) VisitAssignmentExpression(assignementExpression *Assi
 	if assignementExpression.Value != nil {
 		astPrinter.write("value: ")
 		astPrinter.identationLevel++
-		assignementExpression.Value.Accept(astPrinter)
+		astPrinter.printExpression(assignementExpression.Value)
 		astPrinter.identationLevel--
 	}
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitBinaryExpression(binaryExpression *BinaryExpression) {
+func (astPrinter *Printer) printBinaryExpression(binaryExpression *BinaryExpression) {
 	astPrinter.write("BinaryExpression")
 	astPrinter.identationLevel++
 
@@ -52,24 +112,24 @@ func (astPrinter *Printer) VisitBinaryExpression(binaryExpression *BinaryExpress
 
 	astPrinter.write("left_operand: ")
 	astPrinter.identationLevel++
-	binaryExpression.LHS.Accept(astPrinter)
+	astPrinter.printExpression(binaryExpression.LHS)
 	astPrinter.identationLevel--
 
 	astPrinter.write("right_operand: ")
 	astPrinter.identationLevel++
-	binaryExpression.RHS.Accept(astPrinter)
+	astPrinter.printExpression(binaryExpression.RHS)
 	astPrinter.identationLevel--
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitCallExpression(callExpression *CallExpression) {
+func (astPrinter *Printer) printCallExpression(callExpression *CallExpression) {
 	astPrinter.write("CallExpression")
 	astPrinter.identationLevel++
 
 	astPrinter.write("callee: ")
 	astPrinter.identationLevel++
-	callExpression.Callee.Accept(astPrinter)
+	astPrinter.printExpression(callExpression.Callee)
 	astPrinter.identationLevel--
 
 	if len(callExpression.Args) > 0 {
@@ -79,13 +139,13 @@ func (astPrinter *Printer) VisitCallExpression(callExpression *CallExpression) {
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitGetExpression(getExpression *GetExpression) {
+func (astPrinter *Printer) printGetExpression(getExpression *GetExpression) {
 	astPrinter.write("GetExpression")
 	astPrinter.identationLevel++
 
 	astPrinter.write("object:")
 	astPrinter.identationLevel++
-	getExpression.Object.Accept(astPrinter)
+	astPrinter.printExpression(getExpression.Object)
 	astPrinter.identationLevel--
 
 	astPrinter.write("property: " + getExpression.Name.Lexeme)
@@ -93,26 +153,26 @@ func (astPrinter *Printer) VisitGetExpression(getExpression *GetExpression) {
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitGroupingExpression(groupingExpression *GroupingExpression) {
+func (astPrinter *Printer) printGroupingExpression(groupingExpression *GroupingExpression) {
 	astPrinter.write("GroupingExpression")
 	astPrinter.identationLevel++
 
 	astPrinter.write("expression")
 	astPrinter.identationLevel++
-	groupingExpression.Expr.Accept(astPrinter)
+	astPrinter.printExpression(groupingExpression.Expr)
 	astPrinter.identationLevel--
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitLiteralExpression(literalExpression *LiteralExpression) {
+func (astPrinter *Printer) printLiteralExpression(literalExpression *LiteralExpression) {
 	astPrinter.write("LiteralExpression")
 	astPrinter.identationLevel++
 	astPrinter.write("value: " + literalExpression.value.String())
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitLogicalExpression(logicalExpression *LogicalExpression) {
+func (astPrinter *Printer) printLogicalExpression(logicalExpression *LogicalExpression) {
 	astPrinter.write("LogicalExpression")
 	astPrinter.identationLevel++
 
@@ -120,48 +180,48 @@ func (astPrinter *Printer) VisitLogicalExpression(logicalExpression *LogicalExpr
 
 	astPrinter.write("left_operand: ")
 	astPrinter.identationLevel++
-	logicalExpression.LHS.Accept(astPrinter)
+	astPrinter.printExpression(logicalExpression.LHS)
 	astPrinter.identationLevel--
 
 	astPrinter.write("right_operand: ")
 	astPrinter.identationLevel++
-	logicalExpression.RHS.Accept(astPrinter)
+	astPrinter.printExpression(logicalExpression.RHS)
 	astPrinter.identationLevel--
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitSetExpression(setExpression *SetExpression) {
+func (astPrinter *Printer) printSetExpression(setExpression *SetExpression) {
 	astPrinter.write("SetExpression")
 	astPrinter.identationLevel++
 
 	astPrinter.write("object:")
 	astPrinter.identationLevel++
-	setExpression.Object.Accept(astPrinter)
+	astPrinter.printExpression(setExpression.Object)
 	astPrinter.identationLevel--
 
 	astPrinter.write("property: " + setExpression.Name.Lexeme)
 
 	astPrinter.write("value:")
 	astPrinter.identationLevel++
-	setExpression.Value.Accept(astPrinter)
+	astPrinter.printExpression(setExpression.Value)
 	astPrinter.identationLevel--
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitSuperExpression(superExpression *SuperExpression) {
+func (astPrinter *Printer) printSuperExpression(superExpression *SuperExpression) {
 	astPrinter.write("SuperExpression")
 	astPrinter.identationLevel++
 	astPrinter.write("method: " + superExpression.Method.Lexeme)
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitThisExpression(_ *ThisExpression) {
+func (astPrinter *Printer) printThisExpression(_ *ThisExpression) {
 	astPrinter.write("ThisExpression")
 }
 
-func (astPrinter *Printer) VisitUnaryExpression(unaryExpression *UnaryExpression) {
+func (astPrinter *Printer) printUnaryExpression(unaryExpression *UnaryExpression) {
 	astPrinter.write("UnaryExpression")
 	astPrinter.identationLevel++
 
@@ -169,20 +229,20 @@ func (astPrinter *Printer) VisitUnaryExpression(unaryExpression *UnaryExpression
 
 	astPrinter.write("operand: ")
 	astPrinter.identationLevel++
-	unaryExpression.RHS.Accept(astPrinter)
+	astPrinter.printExpression(unaryExpression.RHS)
 	astPrinter.identationLevel--
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitVariableExpression(variableExpression *VariableExpression) {
+func (astPrinter *Printer) printVariableExpression(variableExpression *VariableExpression) {
 	astPrinter.write("VariableExpression")
 	astPrinter.identationLevel++
 	astPrinter.write("name: " + variableExpression.Name.Lexeme)
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitBlockStatement(blockStatement *BlockStatement) {
+func (astPrinter *Printer) printBlockStatement(blockStatement *BlockStatement) {
 	astPrinter.write("BlockStatement")
 	astPrinter.identationLevel++
 
@@ -191,7 +251,7 @@ func (astPrinter *Printer) VisitBlockStatement(blockStatement *BlockStatement) {
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitClassStatement(classStatement *ClassStatement) {
+func (astPrinter *Printer) printClassStatement(classStatement *ClassStatement) {
 	astPrinter.write("ClassStatement")
 	astPrinter.identationLevel++
 
@@ -199,7 +259,7 @@ func (astPrinter *Printer) VisitClassStatement(classStatement *ClassStatement) {
 	if classStatement.Superclass != nil {
 		astPrinter.write("superclass:")
 		astPrinter.identationLevel++
-		classStatement.Superclass.Accept(astPrinter)
+		astPrinter.printExpression(classStatement.Superclass)
 		astPrinter.identationLevel--
 	}
 
@@ -213,7 +273,7 @@ func (astPrinter *Printer) VisitClassStatement(classStatement *ClassStatement) {
 			astPrinter.write(fmt.Sprintf("%d: ", i))
 
 			astPrinter.identationLevel++
-			method.Accept(astPrinter)
+			astPrinter.printStatement(method)
 			astPrinter.identationLevel--
 
 			astPrinter.identationLevel--
@@ -224,19 +284,19 @@ func (astPrinter *Printer) VisitClassStatement(classStatement *ClassStatement) {
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitExpressionStatement(expressionStatement *ExpressionStatement) {
+func (astPrinter *Printer) printExpressionStatement(expressionStatement *ExpressionStatement) {
 	astPrinter.write("ExpressionStatement")
 	astPrinter.identationLevel++
 
 	astPrinter.write("expression:")
 	astPrinter.identationLevel++
-	expressionStatement.Expression.Accept(astPrinter)
+	astPrinter.printExpression(expressionStatement.Expression)
 	astPrinter.identationLevel--
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitFunctionStatement(functionStatement *FunctionStatement) {
+func (astPrinter *Printer) printFunctionStatement(functionStatement *FunctionStatement) {
 	astPrinter.write("FunctionStatement")
 	astPrinter.identationLevel++
 
@@ -255,57 +315,57 @@ func (astPrinter *Printer) VisitFunctionStatement(functionStatement *FunctionSta
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitIfStatement(ifStatement *IfStatement) {
+func (astPrinter *Printer) printIfStatement(ifStatement *IfStatement) {
 	astPrinter.write("IfStatement")
 	astPrinter.identationLevel++
 
 	astPrinter.write("condition:")
 	astPrinter.identationLevel++
-	ifStatement.Condition.Accept(astPrinter)
+	astPrinter.printExpression(ifStatement.Condition)
 	astPrinter.identationLevel--
 
 	astPrinter.write("then:")
 	astPrinter.identationLevel++
-	ifStatement.ThenCode.Accept(astPrinter)
+	astPrinter.printStatement(ifStatement.ThenCode)
 	astPrinter.identationLevel--
 
 	if ifStatement.ElseCode != nil {
 		astPrinter.write("else:")
 		astPrinter.identationLevel++
-		ifStatement.ElseCode.Accept(astPrinter)
+		astPrinter.printStatement(ifStatement.ElseCode)
 		astPrinter.identationLevel--
 	}
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitPrintStatement(printStatement *PrintStatement) {
+func (astPrinter *Printer) printPrintStatement(printStatement *PrintStatement) {
 	astPrinter.write("PrintStatement")
 	astPrinter.identationLevel++
 
 	astPrinter.write("value:")
 	astPrinter.identationLevel++
-	printStatement.Expression.Accept(astPrinter)
+	astPrinter.printExpression(printStatement.Expression)
 	astPrinter.identationLevel--
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitReturnStatement(returnStatement *ReturnStatement) {
+func (astPrinter *Printer) printReturnStatement(returnStatement *ReturnStatement) {
 	astPrinter.write("ReturnStatement")
 	astPrinter.identationLevel++
 
 	if returnStatement.Value != nil {
 		astPrinter.write("value:")
 		astPrinter.identationLevel++
-		returnStatement.Value.Accept(astPrinter)
+		astPrinter.printExpression(returnStatement.Value)
 		astPrinter.identationLevel--
 	}
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitVariableStatement(variableStatement *VariableStatement) {
+func (astPrinter *Printer) printVariableStatement(variableStatement *VariableStatement) {
 	astPrinter.write("VariableStatement")
 	astPrinter.identationLevel++
 
@@ -314,25 +374,25 @@ func (astPrinter *Printer) VisitVariableStatement(variableStatement *VariableSta
 	if variableStatement.Initializer != nil {
 		astPrinter.write("initializer: ")
 		astPrinter.identationLevel++
-		variableStatement.Initializer.Accept(astPrinter)
+		astPrinter.printExpression(variableStatement.Initializer)
 		astPrinter.identationLevel--
 	}
 
 	astPrinter.identationLevel--
 }
 
-func (astPrinter *Printer) VisitWhileStatement(whileStatement *WhileStatement) {
+func (astPrinter *Printer) printWhileStatement(whileStatement *WhileStatement) {
 	astPrinter.write("WhileStatement")
 	astPrinter.identationLevel++
 
 	astPrinter.write("condition:")
 	astPrinter.identationLevel++
-	whileStatement.Condition.Accept(astPrinter)
+	astPrinter.printExpression(whileStatement.Condition)
 	astPrinter.identationLevel--
 
 	astPrinter.write("body:")
 	astPrinter.identationLevel++
-	whileStatement.Body.Accept(astPrinter)
+	astPrinter.printStatement(whileStatement.Body)
 	astPrinter.identationLevel--
 
 	astPrinter.identationLevel--
@@ -353,7 +413,7 @@ func (astPrinter *Printer) writeStatements(name string, statements []Statement) 
 		astPrinter.write(fmt.Sprintf("%d: ", i))
 
 		astPrinter.identationLevel++
-		statement.Accept(astPrinter)
+		astPrinter.printStatement(statement)
 		astPrinter.identationLevel--
 
 		astPrinter.identationLevel--
@@ -367,7 +427,7 @@ func (astPrinter *Printer) writeExpression(name string, expressions []Expression
 		astPrinter.write(fmt.Sprintf("%d: ", i))
 
 		astPrinter.identationLevel++
-		expression.Accept(astPrinter)
+		astPrinter.printExpression(expression)
 		astPrinter.identationLevel--
 
 		astPrinter.identationLevel--

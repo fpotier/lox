@@ -1,6 +1,7 @@
 package runtime
 
 import (
+	"fmt"
 	"slices"
 
 	"github.com/fpotier/lox/pkg/ast"
@@ -51,17 +52,76 @@ func (r *Resolver) ResolveProgram(program []ast.Statement) {
 	}
 }
 
-func (r *Resolver) VisitAssignmentExpression(e *ast.AssignmentExpression) {
+func (r *Resolver) resolveStatement(statement ast.Statement) {
+	switch v := statement.(type) {
+	case *ast.BlockStatement:
+		r.resolveBlockStatement(v)
+	case *ast.ClassStatement:
+		r.resolveClassStatement(v)
+	case *ast.ExpressionStatement:
+		r.resolveExpressionStatement(v)
+	case *ast.FunctionStatement:
+		r.resolveFunctionStatement(v)
+	case *ast.IfStatement:
+		r.resolveIfStatement(v)
+	case *ast.PrintStatement:
+		r.resolvePrintStatement(v)
+	case *ast.ReturnStatement:
+		r.resolveReturnStatement(v)
+	case *ast.VariableStatement:
+		r.resolveVariableStatement(v)
+	case *ast.WhileStatement:
+		r.resolveWhileStatement(v)
+	case nil:
+		panic("unexpected nil ast.Statement")
+	default:
+		panic(fmt.Sprintf("unexpected ast.Statement: %#v", v))
+	}
+}
+
+func (r *Resolver) resolveExpression(expression ast.Expression) {
+	switch v := expression.(type) {
+	case *ast.AssignmentExpression:
+		r.resolveAssignmentExpression(v)
+	case *ast.BinaryExpression:
+		r.resolveBinaryExpression(v)
+	case *ast.CallExpression:
+		r.resolveCallExpression(v)
+	case *ast.GetExpression:
+		r.resolveGetExpression(v)
+	case *ast.GroupingExpression:
+		r.resolveGroupingExpression(v)
+	case *ast.LiteralExpression:
+	case *ast.LogicalExpression:
+		r.resolveLogicalExpression(v)
+	case *ast.SetExpression:
+		r.resolveSetExpression(v)
+	case *ast.SuperExpression:
+		r.resolveSuperExpression(v)
+	case *ast.ThisExpression:
+		r.resolveThisExpression(v)
+	case *ast.UnaryExpression:
+		r.resolveUnaryExpression(v)
+	case *ast.VariableExpression:
+		r.resolveVariableExpression(v)
+	case nil:
+		panic("unexpected nil ast.Expression")
+	default:
+		panic(fmt.Sprintf("unexpected ast.Expression: %#v", v))
+	}
+}
+
+func (r *Resolver) resolveAssignmentExpression(e *ast.AssignmentExpression) {
 	r.resolveExpression(e.Value)
 	r.resolveLocal(e, e.Name)
 }
 
-func (r *Resolver) VisitBinaryExpression(e *ast.BinaryExpression) {
+func (r *Resolver) resolveBinaryExpression(e *ast.BinaryExpression) {
 	r.resolveExpression(e.LHS)
 	r.resolveExpression(e.RHS)
 }
 
-func (r *Resolver) VisitCallExpression(e *ast.CallExpression) {
+func (r *Resolver) resolveCallExpression(e *ast.CallExpression) {
 	r.resolveExpression(e.Callee)
 
 	for _, argument := range e.Args {
@@ -69,27 +129,25 @@ func (r *Resolver) VisitCallExpression(e *ast.CallExpression) {
 	}
 }
 
-func (r *Resolver) VisitGetExpression(e *ast.GetExpression) {
+func (r *Resolver) resolveGetExpression(e *ast.GetExpression) {
 	r.resolveExpression(e.Object)
 }
 
-func (r *Resolver) VisitGroupingExpression(e *ast.GroupingExpression) {
+func (r *Resolver) resolveGroupingExpression(e *ast.GroupingExpression) {
 	r.resolveExpression(e.Expr)
 }
 
-func (r *Resolver) VisitLiteralExpression(*ast.LiteralExpression) {}
-
-func (r *Resolver) VisitLogicalExpression(e *ast.LogicalExpression) {
+func (r *Resolver) resolveLogicalExpression(e *ast.LogicalExpression) {
 	r.resolveExpression(e.LHS)
 	r.resolveExpression(e.RHS)
 }
 
-func (r *Resolver) VisitSetExpression(e *ast.SetExpression) {
+func (r *Resolver) resolveSetExpression(e *ast.SetExpression) {
 	r.resolveExpression(e.Value)
 	r.resolveExpression(e.Object)
 }
 
-func (r *Resolver) VisitSuperExpression(e *ast.SuperExpression) {
+func (r *Resolver) resolveSuperExpression(e *ast.SuperExpression) {
 	if r.currentClassType == NoClass {
 		r.errorFormatter.PushError(NewInvalidSuper(e.Keyword.Line, "outside of a class"))
 	} else if r.currentClassType != InSubClass {
@@ -99,7 +157,7 @@ func (r *Resolver) VisitSuperExpression(e *ast.SuperExpression) {
 	r.resolveLocal(e, e.Keyword)
 }
 
-func (r *Resolver) VisitThisExpression(e *ast.ThisExpression) {
+func (r *Resolver) resolveThisExpression(e *ast.ThisExpression) {
 	if r.currentClassType == NoClass {
 		r.errorFormatter.PushError(NewInvalidThis(e.Keyword.Line, "outside of a class"))
 	}
@@ -107,11 +165,11 @@ func (r *Resolver) VisitThisExpression(e *ast.ThisExpression) {
 	r.resolveLocal(e, e.Keyword)
 }
 
-func (r *Resolver) VisitUnaryExpression(e *ast.UnaryExpression) {
+func (r *Resolver) resolveUnaryExpression(e *ast.UnaryExpression) {
 	r.resolveExpression(e.RHS)
 }
 
-func (r *Resolver) VisitVariableExpression(e *ast.VariableExpression) {
+func (r *Resolver) resolveVariableExpression(e *ast.VariableExpression) {
 	if len(r.scopes) > 0 {
 		if declared, ok := r.scopes[len(r.scopes)-1][e.Name.Lexeme]; ok && !declared {
 			r.errorFormatter.PushError(NewUninitializedRead(e.Name.Line))
@@ -121,7 +179,7 @@ func (r *Resolver) VisitVariableExpression(e *ast.VariableExpression) {
 	r.resolveLocal(e, e.Name)
 }
 
-func (r *Resolver) VisitBlockStatement(s *ast.BlockStatement) {
+func (r *Resolver) resolveBlockStatement(s *ast.BlockStatement) {
 	r.beginScope()
 	for _, statement := range s.Statements {
 		r.resolveStatement(statement)
@@ -129,7 +187,7 @@ func (r *Resolver) VisitBlockStatement(s *ast.BlockStatement) {
 	r.endScope()
 }
 
-func (r *Resolver) VisitClassStatement(s *ast.ClassStatement) {
+func (r *Resolver) resolveClassStatement(s *ast.ClassStatement) {
 	enclosingClass := r.currentClassType
 	r.currentClassType = InClass
 
@@ -167,18 +225,18 @@ func (r *Resolver) VisitClassStatement(s *ast.ClassStatement) {
 	r.currentClassType = enclosingClass
 }
 
-func (r *Resolver) VisitExpressionStatement(s *ast.ExpressionStatement) {
+func (r *Resolver) resolveExpressionStatement(s *ast.ExpressionStatement) {
 	r.resolveExpression(s.Expression)
 }
 
-func (r *Resolver) VisitFunctionStatement(s *ast.FunctionStatement) {
+func (r *Resolver) resolveFunctionStatement(s *ast.FunctionStatement) {
 	r.declare(s.Name)
 	r.define(s.Name)
 
 	r.resolveFunction(*s, Func)
 }
 
-func (r *Resolver) VisitIfStatement(s *ast.IfStatement) {
+func (r *Resolver) resolveIfStatement(s *ast.IfStatement) {
 	r.resolveExpression(s.Condition)
 	r.resolveStatement(s.ThenCode)
 	if s.ElseCode != nil {
@@ -186,11 +244,11 @@ func (r *Resolver) VisitIfStatement(s *ast.IfStatement) {
 	}
 }
 
-func (r *Resolver) VisitPrintStatement(s *ast.PrintStatement) {
+func (r *Resolver) resolvePrintStatement(s *ast.PrintStatement) {
 	r.resolveExpression(s.Expression)
 }
 
-func (r *Resolver) VisitReturnStatement(s *ast.ReturnStatement) {
+func (r *Resolver) resolveReturnStatement(s *ast.ReturnStatement) {
 	if r.currentFnType == NoFunc {
 		r.errorFormatter.PushError(NewInvalidReturn(s.Keyword.Line, "top-level code"))
 	}
@@ -204,7 +262,7 @@ func (r *Resolver) VisitReturnStatement(s *ast.ReturnStatement) {
 	}
 }
 
-func (r *Resolver) VisitVariableStatement(s *ast.VariableStatement) {
+func (r *Resolver) resolveVariableStatement(s *ast.VariableStatement) {
 	r.declare(s.Name)
 	if s.Initializer != nil {
 		r.resolveExpression(s.Initializer)
@@ -212,13 +270,10 @@ func (r *Resolver) VisitVariableStatement(s *ast.VariableStatement) {
 	r.define(s.Name)
 }
 
-func (r *Resolver) VisitWhileStatement(s *ast.WhileStatement) {
+func (r *Resolver) resolveWhileStatement(s *ast.WhileStatement) {
 	r.resolveExpression(s.Condition)
 	r.resolveStatement(s.Body)
 }
-
-func (r *Resolver) resolveStatement(s ast.Statement)   { s.Accept(r) }
-func (r *Resolver) resolveExpression(e ast.Expression) { e.Accept(r) }
 
 func (r *Resolver) resolveLocal(e ast.Expression, name lexer.Token) {
 	for i, scope := range slices.Backward(r.scopes) {
