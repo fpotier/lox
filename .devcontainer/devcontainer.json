@@ -3,5 +3,12 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
-  "postCreateCommand": "go mod download && go generate ./..."
+  "postCreateCommand": "go mod download && go generate ./...",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "mjmorales.generic-lsp-proxy"
+      ]
+    }
+  }
 }
