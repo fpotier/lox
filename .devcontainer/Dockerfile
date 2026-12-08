@@ -5,7 +5,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # renovate: datasource=custom.go-oldstable depName=go-oldstable
-ARG GO_OLDSTABLE=1.26.11
+ARG GO_OLDSTABLE=1.26.12
 ENV GO_OLDSTABLE=${GO_OLDSTABLE}
 RUN mkdir "/usr/local/go${GO_OLDSTABLE}" \
     && curl -fsSL "https://go.dev/dl/go${GO_OLDSTABLE}.linux-$(dpkg --print-architecture).tar.gz" \
